@@ -1,0 +1,18 @@
+MediaPipe Tasks Vision JavaScript package version 0.10.35
+Source: https://www.npmjs.com/package/@mediapipe/tasks-vision
+Copyright Google LLC. Licensed under Apache License 2.0.
+The browser downloads the matching WebAssembly runtime from jsDelivr.
+
+Face landmark model:
+https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+
+Hair segmentation model:
+https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/1/hair_segmenter.tflite
+
+Model documentation and model cards:
+https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
+https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter
+
+Reference haircut photographs were supplied in the project's Word documents.
+The photos are used unchanged as catalog references, not as trained AI models.
+Face-shape mapping and illustrated haircut overlays are project heuristics.
