@@ -10,10 +10,21 @@ Checked November 19, 2026.
 - Desktop and 390px mobile browser checks: twenty reference photos, search/filter, email-code sign-in, owner workspace panels, profile changes, reports, and no horizontal overflow.
 - Real MediaPipe model loading, face landmark analysis, hair segmentation, and haircut/color preview using a portrait input.
 
-## Pending live verification
+## Passed on Render and Neon
 
-The updated source has not yet been confirmed on Render/Neon. Brevo delivery, PostgreSQL upgrade, and live updated pages must be checked after deployment. The original version was already deployed successfully.
+- Render built the .NET 10 Docker image and reported the final source 2769670c3a4d29c1d18f808e6d53cd9890464cc5 Live.
+- Additive PostgreSQL startup upgrade succeeded. Corrected seeded identity sequences before creating the owner stylist.
+- HTTPS forwarding configured for Render; /api/session returns HTTP 200, a CSRF token, and a Secure cookie.
+- Versioned script links prevent the existing browser from running cached version-1 JavaScript against version-2 markup.
+- Health endpoint reports version 2; catalog contains twenty haircuts and the linked owner stylist.
+- Twenty photo hashes, both model binaries, and all 29 static assets match the tested local source (text line endings normalized).
+- Existing owner sign-in and all twelve owner workspace panels opened successfully, including PostgreSQL-backed reports.
+- Existing cancelled deployment-test appointment remains present after the upgrade.
+- Brevo sender verified; restricted transactional-email API key stored privately in Render. Email-enabled redeploy succeeded. The live application accepted a real sign-in email request and displayed its six-digit code form; Brevo reported Delivered and the user confirmed receiving the email and signing in.
 
-## Limits
+## Remaining acceptance checks
 
-Local email checks use development-only files, not actual email delivery. Hardware webcam permissions, external user acceptance, load testing, and security review are not established by these checks. Docker is not installed locally; Render will build the image.
+The user confirmed real verification-code sign-in. Hardware webcam permission/capture, broader external user acceptance, load testing, and security review are not established by these checks. Local automated email tests use a development-only mail directory; they do not replace the real delivery check.
+
+The virtual haircut is an illustrated overlay. The source reference photographs are catalog assets, not trained haircut reconstruction models.
+
