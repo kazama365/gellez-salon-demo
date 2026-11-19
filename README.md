@@ -52,3 +52,6 @@ See `VERIFICATION.md`. To run the 71-check local integration suite, create a fre
 Free provider quotas and idle startup delays apply; no paid resource is required by this source. The hairstyle overlay is an illustration, not a photorealistic reconstruction. Face-shape estimates are heuristic suggestions. The webcam permission/hardware path still needs user testing. Opening hours are 9 AM–6 PM daily; there is no holiday/leave editor, payment processing, SMS, or automatic push delivery. Notifications are in-app; verification/recovery codes use email. Review backups, consent, and operational policies before real business use.
 
 MediaPipe assets and sources are recorded in `wwwroot/vision/NOTICE.txt`. Source haircut photos are user-provided reference assets.
+
+The Docker image enables ASPNETCORE_FORWARDEDHEADERS_ENABLED for Render's HTTPS-terminating reverse proxy. Use this image behind a trusted cloud proxy; other hosting setups should explicitly configure their trusted proxies. Reference: https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/proxy-load-balancer?view=aspnetcore-10.0
+

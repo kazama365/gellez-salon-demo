@@ -9,6 +9,9 @@ WORKDIR /app
 COPY --from=build /app ./
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV ASPNETCORE_HTTP_PORTS=8080
+# Render terminates HTTPS at its reverse proxy.
+ENV ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
 EXPOSE 8080
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Gellez.dll"]
+
