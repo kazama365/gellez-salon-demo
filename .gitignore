@@ -5,3 +5,4 @@ obj/
 .env
 *.log
 .local-keys/
+dev-mail/
