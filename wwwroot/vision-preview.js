@@ -94,5 +94,16 @@ el('portraitFile').onchange=async()=>{const file=el('portraitFile').files[0];if(
   button.setAttribute('aria-pressed',String(button.dataset.recommendedStyle===el('previewStyle').value));
  }
 });el('hairColor').addEventListener('change',draw);
+window.addEventListener('gellez-salon-page',event=>{
+ if(event.detail==='/try-on'||!stream)return;
+ if(video.readyState>=2&&active){
+  const frame=document.createElement('canvas');
+  frame.width=canvas.width;
+  frame.height=canvas.height;
+  frame.getContext('2d').drawImage(video,0,0,frame.width,frame.height);
+  portrait=frame;
+ }
+ stop();
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)stop();});window.addEventListener('pagehide',stop);
 window.GellezPreview={capture(){if(!active||!landmarks)return null;draw();const snapshot=document.createElement('canvas');const factor=Math.min(1,400/Math.max(canvas.width,canvas.height));snapshot.width=Math.round(canvas.width*factor);snapshot.height=Math.round(canvas.height*factor);snapshot.getContext('2d').drawImage(canvas,0,0,snapshot.width,snapshot.height);return snapshot.toDataURL('image/png');}};
