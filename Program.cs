@@ -10,7 +10,7 @@ var builder=WebApplication.CreateBuilder(args);
 var connection=Environment.GetEnvironmentVariable("DATABASE_CONNECTION");
 if(!builder.Environment.IsDevelopment()&&string.IsNullOrWhiteSpace(connection))throw new InvalidOperationException("Set DATABASE_CONNECTION to PostgreSQL.");
 builder.Services.AddDbContext<SalonDb>(o=>{if(string.IsNullOrWhiteSpace(connection))o.UseSqlite(Environment.GetEnvironmentVariable("LOCAL_DATABASE")??"Data Source=salon-demo.db");else o.UseNpgsql(connection);});
-builder.Services.AddRazorPages();builder.Services.AddHttpClient();builder.Services.AddSingleton<EmailSender>();
+builder.Services.AddRazorPages(options=>options.Conventions.AddPageRoute("/Index","/dashboard/{section?}"));builder.Services.AddHttpClient();builder.Services.AddSingleton<EmailSender>();
 builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(builder.Environment.IsDevelopment()?Path.Combine(builder.Environment.ContentRootPath,".local-keys"):"/tmp/gellez-keys"));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o=>{
  o.Cookie.Name="Gellez.Session";o.Cookie.HttpOnly=true;o.Cookie.SameSite=SameSiteMode.Lax;o.Cookie.SecurePolicy=builder.Environment.IsDevelopment()?CookieSecurePolicy.SameAsRequest:CookieSecurePolicy.Always;
