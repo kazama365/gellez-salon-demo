@@ -8,6 +8,46 @@ function allowedPanel(requested){
   const link=dashboardLinks.find(element=>element.dataset.panel===requested);
   return link && !link.hidden ? link.dataset.panel : 'overview';
 }
+const salonPages=new Map([
+  ['/','Home'], ['/services','Services'], ['/haircuts','Haircuts'],
+  ['/try-on','Try a look'], ['/booking','Book an appointment']
+]);
+const oldLinks=new Map([
+  ['#home','/'], ['#services','/services'], ['#styles','/haircuts'],
+  ['#try-on','/try-on'], ['#booking','/booking']
+]);
+function showSalonPage(path, focus=false){
+  document.body.dataset.publicPage=path.slice(1)||'home';
+  document.title=path==='/'?'Gellez Beauty Salon':salonPages.get(path)+' | Gellez Beauty Salon';
+  for(const link of document.querySelectorAll('header [data-public-link]')){
+    if(link.pathname===path)link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  window.dispatchEvent(new CustomEvent('gellez-salon-page',{detail:path}));
+  if(focus){
+    const heading=document.querySelector('main > [data-public-section~="'+document.body.dataset.publicPage+'"] :is(h1,h2)');
+    heading?.setAttribute('tabindex','-1');
+    heading?.focus({preventScroll:true});
+  }
+}
+function openSalonPage(path){
+  if(location.pathname!==path||location.hash)history.pushState(null,'',path);
+  showSalonPage(path,true);
+  window.scrollTo(0,0);
+}
+function restoreSalonPage(){
+  const path=location.pathname.replace(/\/$/,'').toLowerCase()||'/';
+  const route=path==='/'&&oldLinks.has(location.hash)?oldLinks.get(location.hash):path;
+  if(path!==route)history.replaceState(null,'',route);
+  showSalonPage(salonPages.has(route)?route:'/');
+}
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[data-public-link]');
+  if(!link||onDashboard()||event.defaultPrevented||event.button!==0||
+     event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  openSalonPage(link.pathname);
+});
 let calendarMonth=new Date(today()+'T12:00:00'),calendarDay=today();
 async function api(path,data){const r=await fetch('/api/'+path,{credentials:'same-origin',method:data===undefined?'GET':'POST',headers:data===undefined?{}:{'Content-Type':'application/json','X-CSRF-TOKEN':session.csrf},body:data===undefined?undefined:JSON.stringify(data)});const body=await r.json().catch(()=>({}));if(!r.ok)throw new Error(body.error||(r.status===401?'Please sign in again.':r.status===403?'This account cannot perform that action.':r.status===429?'Too many requests. Please wait and try again.':'Unable to complete the request.'));return body;}
 function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,6000);}
@@ -24,7 +64,7 @@ async function loadCatalog(){const previousService=$('service').value,previousSt
 function renderServices(){const search=$('publicSearch').value.toLowerCase().trim(),services=catalog.services.filter(s=>(s.name+' '+s.category+' '+s.description).toLowerCase().includes(search));$('serviceCards').innerHTML=services.map(s=>`<article class="service-card"><span class="category">${esc(s.category)}</span><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p><div class="service-bottom"><span>${money(s.price)} <small>· ${s.minutes} min</small></span><button class="text-button" data-service="${s.id}">Book service</button></div></article>`).join('')||empty('No services match your search.');}
 function renderCatalog(){const search=$('publicSearch').value.toLowerCase().trim(),face=$('faceFilter').value,length=$('lengthFilter').value,audience=$('audienceFilter').value;const rows=catalog.hairstyles.filter(s=>(!face||s.faces.includes(face))&&(!length||s.length===length)&&(!audience||s.audience===audience)&&(s.name+' '+s.description+' '+s.audience).toLowerCase().includes(search));$('catalogCount').textContent=`${rows.length} haircut reference${rows.length===1?'':'s'}`;$('styleCards').innerHTML=rows.map(s=>`<article class="style-card"><img class="haircut-photo" src="${esc(s.image)}" alt="${esc(s.name+' reference, '+s.audience)}" loading="lazy"><div class="style-content"><span class="category">${esc(s.audience)} · ${esc(s.length)}</span><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p><p class="haircut-price">${money(s.price)}</p>${face?`<p class="match">Suggested for your ${esc(face.toLowerCase())} face-shape selection</p>`:''}<div class="card-buttons"><button class="text-button" data-style="${s.id}">Book this haircut</button><button class="text-button" data-preview="${s.id}">Try a preview</button></div></div></article>`).join('')||empty('No exact matches. Try a different filter.');}
 function renderTeam(){$('teamCards').innerHTML=catalog.stylists.map(s=>`<article class="service-card"><h3>${esc(s.name)}</h3><p>${esc(s.bio||'Salon stylist')}</p><p>${esc(catalog.services.filter(x=>s.services.includes(x.id)).map(x=>x.name).join(', '))}</p><p>${s.reviewCount?`${Number(s.rating).toFixed(1)} / 5 · ${s.reviewCount} reviews`:'No reviews yet'}</p><button class="text-button" data-team="${s.id}">Book with ${esc(s.name)}</button></article>`).join('')||empty('Staff profiles will appear here.');}
-function selectStyle(id,preview=false){const s=catalog.hairstyles.find(x=>x.id===id);if(!s)return;$('selectedStyle').value=id;if(catalog.services.some(x=>x.id===1))$('service').value='1';updateStylists();$('previewStyle').value=id;$('previewStyle').dispatchEvent(new Event('change'));if(preview)$('try-on').scrollIntoView({behavior:'smooth'});else $('booking').scrollIntoView({behavior:'smooth'});toast(s.name+' selected.');}
+function selectStyle(id,preview=false){const s=catalog.hairstyles.find(x=>x.id===id);if(!s)return;$('selectedStyle').value=id;if(catalog.services.some(x=>x.id===1))$('service').value='1';updateStylists();$('previewStyle').value=id;$('previewStyle').dispatchEvent(new Event('change'));openSalonPage(preview?'/try-on':'/booking');toast(s.name+' selected.');}
 function updateStylists(){const previous=$('stylist').value,serviceId=Number($('service').value),rows=catalog.stylists.filter(t=>t.services.includes(serviceId));$('stylist').innerHTML=rows.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');if(rows.some(t=>t.id===Number(previous)))$('stylist').value=previous;updatePrice();slots();}
 function updatePrice(){const s=catalog.services.find(s=>s.id===Number($('service').value)),style=catalog.hairstyles.find(s=>s.id===$('selectedStyle').value);$('total').textContent=s?money(s.id===1&&style?style.price:s.price):'Unavailable';}
 async function slots(){const request=++slotRequest;updatePrice();$('time').disabled=true;$('time').innerHTML='<option value="">Choose a date first</option>';if(!$('date').value||!$('stylist').value)return;$('time').innerHTML='<option value="">Loading times…</option>';try{const rows=await api(`slots?date=${$('date').value}&serviceId=${$('service').value}&stylistId=${$('stylist').value}`);if(request!==slotRequest)return;$('time').innerHTML='<option value="">'+(rows.length?'Choose a time':'No available times')+'</option>'+rows.map(t=>`<option value="${t}">${time(t)}</option>`).join('');$('time').disabled=!rows.length;}catch(e){if(request===slotRequest){$('time').innerHTML='<option value="">Unable to load times</option>';$('bookingMessage').textContent=e.message;}}}
@@ -82,7 +122,7 @@ async function navigateDashboard(section){
   await openDashboardRoute();
   window.scrollTo(0,0);
 }
-window.addEventListener('popstate',()=>openDashboardRoute());
+window.addEventListener('popstate',()=>{if(onDashboard())openDashboardRoute();else restoreSalonPage();});
 $('dashboardSignIn').onclick=()=>openAuth();
 $('refreshWorkspace').onclick=async()=>{try{await loadCatalog();await refreshSession();await openDashboardRoute();toast('Dashboard refreshed.');}catch(e){toast(e.message);}};
 $('appointmentFilters').onclick=e=>{const b=e.target.closest('[data-filter]');if(b){bookingFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));renderBookings();}};$('historyFilters').onclick=e=>{const b=e.target.closest('[data-history]');if(b){historyFilter=b.dataset.history;document.querySelectorAll('[data-history]').forEach(x=>x.classList.toggle('active',x===b));renderBookings();}};
@@ -148,7 +188,8 @@ $('searchResults').onclick=async event=>{
   await navigateDashboard(button.dataset.result);
 };
 $('dashboardSearch').oninput=()=>{renderBookings();renderOverview();if(panel==='customers')renderCustomers();if(panel==='staff')renderStaff();if(panel==='calendar')renderCalendar();dashboardResults().catch(e=>toast(e.message));};$('publicSearch').oninput=()=>{renderCatalog();renderServices();};['faceFilter','lengthFilter','audienceFilter'].forEach(id=>$(id).onchange=renderCatalog);$('service').onchange=updateStylists;$('stylist').onchange=slots;$('date').onchange=slots;$('selectedStyle').onchange=updatePrice;
-$('styleCards').onclick=e=>{const book=e.target.closest('[data-style]'),preview=e.target.closest('[data-preview]');if(book)selectStyle(book.dataset.style);if(preview)selectStyle(preview.dataset.preview,true);};$('serviceCards').onclick=e=>{const b=e.target.closest('[data-service]');if(b){$('service').value=b.dataset.service;updateStylists();$('booking').scrollIntoView({behavior:'smooth'});}};$('teamCards').onclick=e=>{const b=e.target.closest('[data-team]');if(b){const t=catalog.stylists.find(t=>t.id===Number(b.dataset.team));if(!t.services.includes(Number($('service').value)))$('service').value=t.services[0];updateStylists();$('stylist').value=t.id;slots();$('booking').scrollIntoView({behavior:'smooth'});}};
+$('styleCards').onclick=e=>{const book=e.target.closest('[data-style]'),preview=e.target.closest('[data-preview]');if(book)selectStyle(book.dataset.style);if(preview)selectStyle(preview.dataset.preview,true);};$('serviceCards').onclick=e=>{const b=e.target.closest('[data-service]');if(b){$('service').value=b.dataset.service;updateStylists();openSalonPage('/booking');}};$('teamCards').onclick=e=>{const b=e.target.closest('[data-team]');if(b){const t=catalog.stylists.find(t=>t.id===Number(b.dataset.team));if(!t.services.includes(Number($('service').value)))$('service').value=t.services[0];updateStylists();$('stylist').value=t.id;slots();openSalonPage('/booking');}};
 $('usePreviewStyle').onclick=()=>{const id=$('previewStyle').value;if(id)selectStyle(id);else toast('Choose a haircut preview first.');};window.addEventListener('gellez-face',e=>{if([...$('faceFilter').options].some(o=>o.value===e.detail)){$('faceFilter').value=e.detail;renderCatalog();}});
 async function init(){const last=new Date(Date.now()+(60*24+8)*3600000).toISOString().slice(0,10);['date','rescheduleDate'].forEach(id=>{$(id).min=today();$(id).max=last;});$('reportDate').value=today();try{await loadCatalog();await refreshSession();if(onDashboard())await openDashboardRoute();else await loadReviews();}catch(e){toast('Unable to load the website. '+e.message);}}
+if(!onDashboard())restoreSalonPage();
 init();

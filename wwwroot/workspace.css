@@ -8,3 +8,16 @@
 #recommendationStatus { font-size: .85rem; margin: 0 0 12px; }
 #recommendationList { display: flex; flex-wrap: wrap; gap: 8px; }
 #recommendationList button[aria-pressed="true"] { background: var(--green); color: white; }
+
+.salon-page[data-public-page="home"] [data-public-section]:not([data-public-section~="home"]),
+.salon-page[data-public-page="services"] [data-public-section]:not([data-public-section~="services"]),
+.salon-page[data-public-page="haircuts"] [data-public-section]:not([data-public-section~="haircuts"]),
+.salon-page[data-public-page="try-on"] [data-public-section]:not([data-public-section~="try-on"]),
+.salon-page[data-public-page="booking"] [data-public-section]:not([data-public-section~="booking"]) {
+  display: none;
+}
+header nav a[aria-current="page"] {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: .35em;
+}
