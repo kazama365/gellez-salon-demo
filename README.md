@@ -1,3 +1,7 @@
+Shanelle Rhane Galzote
+Sherelyn Baytan 
+Dave Verana
+Justine Malanum
 # Gellez Salon — school demonstration
 
 ASP.NET Core .NET 10 salon website with customer, owner, and staff workspaces. SQLite is used locally; the deployed service uses Neon PostgreSQL and Render Docker hosting.
